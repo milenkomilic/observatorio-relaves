@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Observatorio de Relaves</title>
+<meta name="description" content="Los 839 depósitos de relaves de Chile en un mapa 3D, con su estado, química y sismos cercanos. Datos públicos de Sernageomin y USGS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="map" aria-label="Mapa 3D de los depósitos de relaves"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>Observatorio de Relaves</h1>
+      <p>Chile · catastro 2026 · <span id="stamp">cargando…</span></p>
+    </div>
+  </div>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <button class="ghost" id="aboutBtn" type="button"><span class="long">Método y fuentes</span><span class="short">Fuentes</span></button>
+</header>
+
+<aside class="panel left" id="left" aria-label="Filtros y lista">
+  <div class="search">
+    <input id="q" type="search" placeholder="Buscar depósito, empresa, faena o comuna" aria-label="Buscar" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <fieldset class="chips" id="estadoChips"><legend>Estado 2026</legend></fieldset>
+  <div class="row2">
+    <label>Región<select id="region"></select></label>
+    <label>Muro<select id="muro"></select></label>
+  </div>
+  <label class="check"><input type="checkbox" id="onlyGeo"> Solo con análisis químico cercano</label>
+  <div class="listhead"><span id="listCount"></span><select id="sort" aria-label="Ordenar">
+    <option value="tonelaje">Mayor tonelaje</option>
+    <option value="sismos">Más sismos cercanos</option>
+    <option value="arsenico">Más arsénico</option>
+    <option value="nombre">Nombre A–Z</option>
+  </select></div>
+  <ol class="list" id="list"></ol>
+</aside>
+
+<aside class="panel right" id="detail" hidden aria-label="Detalle del depósito">
+  <button class="close" id="closeDetail" type="button" aria-label="Cerrar detalle">×</button>
+  <div id="detailBody"></div>
+</aside>
+
+<div class="dock" role="toolbar" aria-label="Controles del mapa">
+  <div class="seg" role="group" aria-label="Mapa base">
+    <button type="button" data-base="sat" class="on">Satélite</button>
+    <button type="button" data-base="dark">Oscuro</button>
+  </div>
+  <label class="slider">Relieve <input id="exag" type="range" min="0" max="3" step="0.1" value="1.6"><output id="exagOut">1.6×</output></label>
+  <button type="button" class="tog on" id="tPoly">Huella</button>
+  <button type="button" class="tog" id="tQuake">Sismos M5+</button>
+  <button type="button" class="tog" id="tOrbit" title="Girar alrededor del punto central">Orbitar</button>
+  <button type="button" id="reset" title="Volver a la vista de Chile">Chile</button>
+</div>
+
+<div class="legend" id="legend" aria-label="Leyenda"></div>
+<div class="tip" id="tip" hidden></div>
+
+<dialog id="about">
+  <article>
+    <button class="close" type="button" id="closeAbout" aria-label="Cerrar">×</button>
+    <h2>Método y fuentes</h2>
+    <p>Este observatorio muestra los <b>839 depósitos de relaves</b> del Catastro Nacional 2026 de Sernageomin sobre el relieve real de Chile, con la química medida en cada depósito y los sismos de magnitud 5 o más registrados cerca desde el año 2000.</p>
+    <h3>Qué significa cada dato</h3>
+    <ul>
+      <li><b>Estado, tipo, muro, tonelaje y resolución:</b> tal como figuran en el catastro.</li>
+      <li><b>Química (arsénico, mercurio, plomo, cobre):</b> la muestra de Sernageomin más cercana, a 1 km o menos. La unión es por cercanía, porque las dos capas no comparten identificador.</li>
+      <li><b>Sismos:</b> cantidad de sismos de magnitud 5 o más a 50 km o menos, y de magnitud 7 o más a 150 km o menos (catálogo del USGS, 2000 a hoy).</li>
+      <li><b>Personas naturales:</b> cuando el titular es una persona, se muestra «Productor minero (persona natural)» en lugar de su nombre.</li>
+    </ul>
+    <h3>Lo que este mapa no dice</h3>
+    <p>Muestra <b>exposición</b>, no probabilidad de falla. Un depósito con muchos sismos cerca no está necesariamente en peligro: eso depende de su diseño, mantención y monitoreo, que no son públicos aquí.</p>
+    <h3>Fuentes y licencias</h3>
+    <ul class="src" id="srcList"></ul>
+    <p class="fine">Proyecto personal, educativo y sin fines comerciales. No representa ni cuenta con el respaldo de Sernageomin, USGS ni EOX.</p>
+  </article>
+</dialog>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

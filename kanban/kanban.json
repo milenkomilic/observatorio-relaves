@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "proyecto": "Observatorio de Relaves",
+    "version_esquema": 1,
+    "actualizado": "2026-12-05",
+    "wip_en_progreso": 2,
+    "regla_hitl": "La IA mueve tarjetas hasta 'en-revision'. El usuario aprueba el paso a 'hecho'."
+  },
+  "columnas": [
+    {
+      "id": "backlog",
+      "nombre": "Backlog"
+    },
+    {
+      "id": "por-hacer",
+      "nombre": "Por hacer"
+    },
+    {
+      "id": "en-progreso",
+      "nombre": "En progreso"
+    },
+    {
+      "id": "en-revision",
+      "nombre": "En revisión"
+    },
+    {
+      "id": "hecho",
+      "nombre": "Hecho"
+    }
+  ],
+  "tarjetas": [
+    {
+      "id": "T-001",
+      "titulo": "Repositorio, reglas y criterios de término",
+      "descripcion": "Proyecto nuevo con CLAUDE.md, criterios de término, decisiones, kanban, pre-commit y CI.",
+      "columna": "en-revision",
+      "tipo": "infra",
+      "prioridad": "Must",
+      "fase": "F1 Mapa",
+      "estimacion": "S",
+      "refs": [
+        "0001"
+      ],
+      "criterios": [
+        "CLAUDE.md con las lecciones del proyecto anterior",
+        "Criterios de término escritos",
+        "CI en verde"
+      ],
+      "depende_de": [],
+      "creada": "2026-12-05",
+      "actualizada": "2026-12-05",
+      "historial": [
+        {
+          "fecha": "2026-12-05",
+          "de": null,
+          "a": "backlog",
+          "por": "ia",
+          "nota": "Creada al iniciar el proyecto"
+        },
+        {
+          "fecha": "2026-12-05",
+          "de": "backlog",
+          "a": "en-progreso",
+          "por": "ia",
+          "nota": "Inicio"
+        },
+        {
+          "fecha": "2026-12-05",
+          "de": "en-progreso",
+          "a": "en-revision",
+          "por": "ia",
+          "nota": "Estructura creada; CI se verifica al primer push."
+        }
+      ]
+    },
+    {
+      "id": "T-002",
+      "titulo": "Datos: catastro, huellas, geoquímica y sismos",
+      "descripcion": "scripts/build_data.py descarga y cruza las fuentes públicas y genera site/data/.",
+      "columna": "en-revision",
+      "tipo": "feature",
+      "prioridad": "Must",
+      "fase": "F1 Mapa",
+      "estimacion": "M",
+      "refs": [
+        "0001"
+      ],
+      "criterios": [
+        "839 depósitos con coordenadas",
+        "Cruce con geoquímica y sismos probado",
+        "Personas naturales sin nombre"
+      ],
+      "depende_de": [
+        "T-001"
+      ],
+      "creada": "2026-12-05",
+      "actualizada": "2026-12-05",
+      "historial": [
+        {
+          "fecha": "2026-12-05",
+          "de": null,
+          "a": "backlog",
+          "por": "ia",
+          "nota": "Creada al iniciar el proyecto"
+        },
+        {
+          "fecha": "2026-12-05",
+          "de": "backlog",
+          "a": "en-progreso",
+          "por": "ia",
+          "nota": "Inicio"
+        },
+        {
+          "fecha": "2026-12-05",
+          "de": "en-progreso",
+          "a": "en-revision",
+          "por": "ia",
+          "nota": "5 pruebas en verde; 839 depósitos, 839 huellas, 2.131 muestras, 2.209 sismos; 124 titulares personas naturales ocultos."
+        }
+      ]
+    },
+    {
+      "id": "T-003",
+      "titulo": "Mapa 3D con detalle visual y control con mouse",
+      "descripcion": "Sitio estático con MapLibre: relieve 3D, satélite, filtros, búsqueda, ficha, huellas, sismos y orbitar.",
+      "columna": "en-revision",
+      "tipo": "feature",
+      "prioridad": "Must",
+      "fase": "F1 Mapa",
+      "estimacion": "L",
+      "refs": [
+        "0001"
+      ],
+      "criterios": [
+        "Prueba visual sin errores de consola",
+        "Funciona en celular sin desborde",
+        "Capturas revisadas"
+      ],
+      "depende_de": [
+        "T-002"
+      ],
+      "creada": "2026-12-05",
+      "actualizada": "2026-12-05",
+      "historial": [
+        {
+          "fecha": "2026-12-05",
+          "de": null,
+          "a": "backlog",
+          "por": "ia",
+          "nota": "Creada al iniciar el proyecto"
+        },
+        {
+          "fecha": "2026-12-05",
+          "de": "backlog",
+          "a": "en-progreso",
+          "por": "ia",
+          "nota": "Inicio"
+        },
+        {
+          "fecha": "2026-12-05",
+          "de": "en-progreso",
+          "a": "en-revision",
+          "por": "ia",
+          "nota": "tests/visual/capturas.mjs: 5 de 5 OK; capturas en docs/capturas revisadas a ojo."
+        }
+      ]
+    },
+    {
+      "id": "T-004",
+      "titulo": "Población cercana a cada relave (Censo 2024)",
+      "descripcion": "Sumar la población a distintas distancias de cada depósito, desde el Censo 2024 del INE.",
+      "columna": "backlog",
+      "tipo": "feature",
+      "prioridad": "Must",
+      "fase": "F1 Mapa",
+      "estimacion": "M",
+      "refs": [
+        "0001"
+      ],
+      "criterios": [
+        "Descarga real del Censo con conteo",
+        "Población a 1, 5 y 10 km por depósito"
+      ],
+      "depende_de": [
+        "T-002"
+      ],
+      "creada": "2026-12-05",
+      "actualizada": "2026-12-05",
+      "historial": [
+        {
+          "fecha": "2026-12-05",
+          "de": null,
+          "a": "backlog",
+          "por": "ia",
+          "nota": "Creada al iniciar el proyecto"
+        }
+      ]
+    },
+    {
+      "id": "T-005",
+      "titulo": "Índice de exposición explicado paso a paso",
+      "descripcion": "Combinar estado, muro, sismos, química y población en un índice simple y explicable, que mida exposición y no probabilidad de falla.",
+      "columna": "backlog",
+      "tipo": "feature",
+      "prioridad": "Should",
+      "fase": "F1 Mapa",
+      "estimacion": "M",
+      "refs": [
+        "0001"
+      ],
+      "criterios": [
+        "Método documentado",
+        "Ranking con explicación por depósito"
+      ],
+      "depende_de": [
+        "T-004"
+      ],
+      "creada": "2026-12-05",
+      "actualizada": "2026-12-05",
+      "historial": [
+        {
+          "fecha": "2026-12-05",
+          "de": null,
+          "a": "backlog",
+          "por": "ia",
+          "nota": "Creada al iniciar el proyecto"
+        }
+      ]
+    },
+    {
+      "id": "T-006",
+      "titulo": "Publicar el sitio",
+      "descripcion": "Publicar en un hosting estático, solo con aprobación del usuario.",
+      "columna": "backlog",
+      "tipo": "infra",
+      "prioridad": "Should",
+      "fase": "F1 Mapa",
+      "estimacion": "S",
+      "refs": [
+        "0001"
+      ],
+      "criterios": [
+        "URL pública aprobada por el usuario"
+      ],
+      "depende_de": [
+        "T-003"
+      ],
+      "creada": "2026-12-05",
+      "actualizada": "2026-12-05",
+      "historial": [
+        {
+          "fecha": "2026-12-05",
+          "de": null,
+          "a": "backlog",
+          "por": "ia",
+          "nota": "Creada al iniciar el proyecto"
+        }
+      ]
+    },
+    {
+      "id": "T-007",
+      "titulo": "Cambio en el tiempo con satélite (fase 2)",
+      "descripcion": "Medir con Sentinel-2 si las lagunas de los relaves crecen o se secan.",
+      "columna": "backlog",
+      "tipo": "investigacion",
+      "prioridad": "Could",
+      "fase": "F1 Mapa",
+      "estimacion": "L",
+      "refs": [
+        "0001"
+      ],
+      "criterios": [
+        "Prueba con 5 depósitos y método documentado"
+      ],
+      "depende_de": [
+        "T-003"
+      ],
+      "creada": "2026-12-05",
+      "actualizada": "2026-12-05",
+      "historial": [
+        {
+          "fecha": "2026-12-05",
+          "de": null,
+          "a": "backlog",
+          "por": "ia",
+          "nota": "Creada al iniciar el proyecto"
+        }
+      ]
+    }
+  ]
+}

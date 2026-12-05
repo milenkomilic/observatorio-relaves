@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban Observatorio</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef0f3; --text: #1b1f24; --muted: #5d6673;
+    --border: #d9dde3; --accent: #b4561f; --ok: #2f7d4f; --warn: #a86a00; --danger: #b3261e;
+    --must: #b3261e; --should: #a86a00; --could: #2f6db3; --wont: #6b7280;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121417; --surface: #1b1e23; --surface-2: #23272e; --text: #e6e8eb; --muted: #9aa3ae;
+      --border: #30353d; --accent: #e08a4f; --ok: #5cbf86; --warn: #e0a83a; --danger: #ef6b62;
+      --must: #ef6b62; --should: #e0a83a; --could: #6ea8ef; --wont: #9aa3ae;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  h1 { margin: 0 0 4px; font-size: 18px; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  select, input[type=search], button {
+    font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface-2); color: var(--text);
+  }
+  button { cursor: pointer; }
+  .status { font-size: 12px; color: var(--muted); }
+  .status.ok::before { content: "● "; color: var(--ok); }
+  .status.err::before { content: "● "; color: var(--danger); }
+  .rule { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .rule b { color: var(--accent); }
+  #error { display: none; margin: 16px; padding: 12px; border: 1px solid var(--danger); border-radius: 8px; background: var(--surface); }
+  #error code { background: var(--surface-2); padding: 2px 4px; border-radius: 4px; }
+  .board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; padding: 16px; overflow-x: auto; }
+  .col { background: var(--surface-2); border-radius: 10px; padding: 10px; min-height: 240px; border: 2px dashed transparent; }
+  .col.over { border-color: var(--accent); }
+  .col h2 { font-size: 13px; margin: 0 0 10px; display: flex; justify-content: space-between; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .count { background: var(--surface); border-radius: 10px; padding: 0 8px; }
+  .wip-over { color: var(--danger); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--wont); border-radius: 8px; padding: 10px; margin-bottom: 8px; cursor: grab; }
+  .card:hover, .card:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .card.dragging { opacity: .4; }
+  .card[data-p=Must] { border-left-color: var(--must); }
+  .card[data-p=Should] { border-left-color: var(--should); }
+  .card[data-p=Could] { border-left-color: var(--could); }
+  .card .id { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card .t { font-weight: 600; margin: 2px 0 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); }
+  .blocked { color: var(--warn); }
+  dialog { max-width: 640px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h3 { margin: 0 0 4px; }
+  dialog h4 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+  dialog ul { margin: 0; padding-left: 18px; }
+  .move { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .move input { flex: 1; min-width: 160px; font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text); }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  td, th { border-bottom: 1px solid var(--border); padding: 4px; text-align: left; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: 8px; display: none; white-space: pre-line; z-index: 10; }
+  @media (max-width: 700px) { .board { grid-template-columns: repeat(5, 80vw); } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Kanban</h1>
+  <div class="sub" id="meta"></div>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Buscar id, título, ref…" aria-label="Buscar">
+    <select id="f-fase" aria-label="Fase"><option value="">Todas las fases</option></select>
+    <select id="f-tipo" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+    <select id="f-prio" aria-label="Prioridad"><option value="">Todas las prioridades</option></select>
+    <span class="status" id="status">Conectando…</span>
+  </div>
+  <div class="rule" id="rule"></div>
+</header>
+
+<div id="error">
+  <b>No hay conexión con el servidor del kanban.</b> Inícialo desde la raíz del proyecto:
+  <code>python kanban/server.py</code> y abre <code>http://127.0.0.1:8765</code>.
+</div>
+
+<main class="board" id="board"></main>
+
+<dialog id="detail" aria-labelledby="d-title">
+  <div id="d-body"></div>
+  <form method="dialog" style="margin-top:16px;text-align:right"><button>Cerrar</button></form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+// Fuente de verdad: kanban.json (vía kanban/server.py). Cada movimiento se guarda al instante
+// y se registra con "por": "usuario". El tablero se resincroniza cada 3 s para mostrar cambios hechos por Claude.
+const POLL_MS = 3000;
+let data = null, etag = null, dragId = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const colName = (cid) => (data.columnas.find((c) => c.id === cid) || {}).nombre || "—";
+
+function toast(msg, ms = 4000) {
+  const t = $("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => (t.style.display = "none"), ms);
+}
+
+function setStatus(ok, text) {
+  $("status").className = "status " + (ok ? "ok" : "err");
+  $("status").textContent = text;
+  $("error").style.display = ok ? "none" : "block";
+}
+
+async function load(force = false) {
+  try {
+    const res = await fetch("/api/board", { cache: "no-store" });
+    if (!res.ok) throw new Error((await res.json()).error || res.status);
+    const json = await res.json();
+    if (force || json.etag !== etag) { etag = json.etag; setData(json.board); }
+    setStatus(true, "Sincronizado " + new Date().toLocaleTimeString());
+  } catch (e) {
+    setStatus(false, "Sin conexión");
+  }
+}
+
+async function move(id, target) {
+  const card = data.tarjetas.find((c) => c.id === id);
+  if (!card || card.columna === target) return;
+  if (target === "en-progreso" && isBlocked(card) &&
+      !confirm(`${id} depende de tarjetas que no están en Hecho (${card.depende_de.join(", ")}). ¿Mover igual?`)) return;
+  const nota = prompt(`${id}: ${colName(card.columna)} → ${colName(target)}\nNota (opcional). Cancelar = no mover.`, "");
+  if (nota === null) return;
+  try {
+    const res = await fetch("/api/move", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, a: target, nota, etag }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      toast((json.error || "Error") + (json.detalles ? "\n- " + json.detalles.join("\n- ") : ""), 7000);
+      await load(true);
+      return;
+    }
+    etag = json.etag; setData(json.board);
+    toast(`${id} movida a ${colName(target)} · guardado en kanban.json`);
+  } catch {
+    setStatus(false, "Sin conexión");
+    toast("No se pudo guardar: servidor no disponible");
+  }
+}
+
+function setData(json) {
+  data = json;
+  fillFilter("f-fase", data.tarjetas.map((t) => t.fase));
+  fillFilter("f-tipo", data.tarjetas.map((t) => t.tipo));
+  fillFilter("f-prio", ["Must", "Should", "Could", "Wont"].filter((p) => data.tarjetas.some((t) => t.prioridad === p)));
+  render();
+  if ($("detail").open && $("detail").dataset.id) openDetail($("detail").dataset.id);
+}
+
+function fillFilter(id, values) {
+  const sel = $(id), current = sel.value;
+  sel.innerHTML = sel.options[0].outerHTML + [...new Set(values)].sort().map((v) => `<option>${esc(v)}</option>`).join("");
+  sel.value = current;
+}
+
+function matches(t) {
+  const q = $("q").value.trim().toLowerCase();
+  const hay = [t.id, t.titulo, t.descripcion, ...t.refs].join(" ").toLowerCase();
+  return (!q || hay.includes(q))
+    && (!$("f-fase").value || t.fase === $("f-fase").value)
+    && (!$("f-tipo").value || t.tipo === $("f-tipo").value)
+    && (!$("f-prio").value || t.prioridad === $("f-prio").value);
+}
+
+function isBlocked(t) {
+  const byId = Object.fromEntries(data.tarjetas.map((c) => [c.id, c]));
+  return t.depende_de.some((d) => byId[d] && byId[d].columna !== "hecho");
+}
+
+function render() {
+  const m = data.meta;
+  $("title").textContent = "Kanban · " + m.proyecto;
+  $("meta").textContent = `Actualizado ${m.actualizado} · ${data.tarjetas.length} tarjetas · límite WIP en progreso: ${m.wip_en_progreso} · arrastra las tarjetas o ábrelas para moverlas`;
+  $("rule").innerHTML = "<b>Regla HITL:</b> " + esc(m.regla_hitl);
+  $("board").innerHTML = data.columnas.map((col) => {
+    const all = data.tarjetas.filter((t) => t.columna === col.id);
+    const shown = all.filter(matches);
+    const over = col.id === "en-progreso" && all.length > m.wip_en_progreso;
+    return `<section class="col" data-col="${esc(col.id)}" aria-label="${esc(col.nombre)}">
+      <h2>${esc(col.nombre)} <span class="count ${over ? "wip-over" : ""}">${shown.length}${shown.length !== all.length ? "/" + all.length : ""}</span></h2>
+      ${shown.map(cardHtml).join("")}
+    </section>`;
+  }).join("");
+
+  document.querySelectorAll(".card").forEach((el) => {
+    el.addEventListener("click", () => openDetail(el.dataset.id));
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") openDetail(el.dataset.id); });
+    el.addEventListener("dragstart", (e) => { dragId = el.dataset.id; el.classList.add("dragging"); e.dataTransfer.setData("text/plain", dragId); });
+    el.addEventListener("dragend", () => { el.classList.remove("dragging"); dragId = null; });
+  });
+  document.querySelectorAll(".col").forEach((col) => {
+    col.addEventListener("dragover", (e) => { e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", () => col.classList.remove("over"));
+    col.addEventListener("drop", (e) => {
+      e.preventDefault(); col.classList.remove("over");
+      const id = e.dataTransfer.getData("text/plain") || dragId;
+      if (id) move(id, col.dataset.col);
+    });
+  });
+}
+
+function cardHtml(t) {
+  const blocked = t.columna !== "hecho" && isBlocked(t);
+  return `<article class="card" draggable="true" tabindex="0" data-id="${esc(t.id)}" data-p="${esc(t.prioridad)}">
+    <div class="id">${esc(t.id)} · ${esc(t.fase)}</div>
+    <div class="t">${esc(t.titulo)}</div>
+    <div class="tags">
+      <span class="tag">${esc(t.tipo)}</span><span class="tag">${esc(t.prioridad)}</span><span class="tag">${esc(t.estimacion)}</span>
+      ${blocked ? `<span class="tag blocked" title="Depende de: ${esc(t.depende_de.join(", "))}">⛔ bloqueada</span>` : ""}
+    </div>
+  </article>`;
+}
+
+function openDetail(id) {
+  const t = data.tarjetas.find((c) => c.id === id);
+  if (!t) return;
+  const list = (arr) => arr.length ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
+  $("detail").dataset.id = id;
+  $("d-body").innerHTML = `
+    <div class="id">${esc(t.id)} · ${esc(t.fase)} · ${esc(colName(t.columna))}</div>
+    <h3 id="d-title">${esc(t.titulo)}</h3>
+    <p>${esc(t.descripcion)}</p>
+    <div class="tags"><span class="tag">${esc(t.tipo)}</span><span class="tag">${esc(t.prioridad)}</span><span class="tag">Estimación ${esc(t.estimacion)}</span></div>
+    <h4>Criterios de aceptación</h4>${list(t.criterios)}
+    <h4>Referencias</h4>${list(t.refs)}
+    <h4>Depende de</h4>${list(t.depende_de)}
+    <h4>Historial</h4>
+    <table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Por</th><th>Nota</th></tr></thead><tbody>
+      ${t.historial.map((h) => `<tr><td>${esc(h.fecha)}</td><td>${esc(h.de ? colName(h.de) : "—")} → ${esc(colName(h.a))}</td><td>${esc(h.por)}</td><td>${esc(h.nota || "")}</td></tr>`).join("")}
+    </tbody></table>
+    <div class="move">
+      <select id="d-target" aria-label="Mover a">${data.columnas.filter((c) => c.id !== t.columna).map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("")}</select>
+      <button id="d-move" type="button">Mover</button>
+    </div>`;
+  $("d-move").addEventListener("click", () => move(t.id, $("d-target").value));
+  if (!$("detail").open) $("detail").showModal();
+}
+
+["q", "f-fase", "f-tipo", "f-prio"].forEach((id) => $(id).addEventListener("input", () => data && render()));
+load(true);
+setInterval(() => { if (!dragId) load(); }, POLL_MS);
+</script>
+</body>
+</html>

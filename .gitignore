@@ -1,0 +1,10 @@
+.env
+.env.*
+data/raw/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+tests/visual/test-results/
+.claude/settings.local.json

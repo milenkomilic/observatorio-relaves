@@ -1,0 +1,23 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.0
+    hooks:
+      - id: ruff
+  - repo: local
+    hooks:
+      - id: kanban-valid
+        name: kanban.json válido
+        entry: python kanban/validate.py
+        language: system
+        pass_filenames: false
+        files: ^kanban/kanban\.json$
+      - id: pytest
+        name: pytest
+        entry: python -m pytest -q
+        language: system
+        pass_filenames: false
+        types: [python]
